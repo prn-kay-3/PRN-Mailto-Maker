@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📧 PRN MailTo Maker</title>
+    <style>
+        /* CSS Variables for Theming */
+        :root {
+            --bg-dark: #131313;
+            --text-light: #E0E0E0;
+            --text-white: #FFFFFF;
+            --primary-accent: #67edfe;
+            --secondary-accent: #fdff80;
+            --card-bg: #1e1e1e;
+            --input-bg: #2a2a2a;
+            --border-color: #333333;
+            --hover-bg: #2d2d2d;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        /* Main Container */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            color: var(--primary-accent);
+            font-size: clamp(1.75rem, 5vw, 2.5rem);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            opacity: 0.8;
+        }
+
+        /* Template Management Section */
+        .template-management {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px var(--shadow);
+        }
+
+        .section-title {
+            color: var(--secondary-accent);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            color: var(--text-white);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 0.875rem;
+            background-color: var(--input-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-white);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 3px rgba(103, 237, 254, 0.1);
+        }
+
+        textarea {
+            min-height: 200px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .variable-hint {
+            font-size: 0.85rem;
+            color: var(--primary-accent);
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 0.875rem 1.75rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 48px;
+            min-width: 48px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-accent);
+            color: var(--bg-dark);
+        }
+
+        .btn-primary:hover {
+            background-color: #4dd9ed;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(103, 237, 254, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--secondary-accent);
+            border: 2px solid var(--secondary-accent);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--secondary-accent);
+            color: var(--bg-dark);
+        }
+
+        .btn-danger {
+            background-color: #ff4757;
+            color: var(--text-white);
+        }
+
+        .btn-danger:hover {
+            background-color: #ff3838;
+        }
+
+        .btn-send {
+            background-color: var(--secondary-accent);
+            color: var(--bg-dark);
+        }
+
+        .btn-send:hover {
+            background-color: #fcff60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(253, 255, 128, 0.3);
+        }
+
+        /* Template List */
+        .template-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .template-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .template-card:hover {
+            border-color: var(--primary-accent);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px var(--shadow);
+        }
+
+        .template-card.selected {
+            border-color: var(--primary-accent);
+            background-color: var(--hover-bg);
+        }
+
+        .template-name {
+            color: var(--primary-accent);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .template-preview {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .template-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            min-height: 40px;
+        }
+
+        /* Variable Input Section */
+        .variable-inputs {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px var(--shadow);
+        }
+
+        .variable-inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Email Preview */
+        .email-preview {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px var(--shadow);
+        }
+
+        .preview-subject {
+            color: var(--secondary-accent);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .preview-body {
+            color: var(--text-light);
+            white-space: pre-wrap;
+            line-height: 1.8;
+            background-color: var(--input-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-accent);
+        }
+
+        /* Action Buttons Container */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 0.5rem;
+            }
+
+            header {
+                padding: 1.5rem 0.5rem;
+            }
+
+            .template-management,
+            .variable-inputs,
+            .email-preview {
+                padding: 1rem;
+            }
+
+            .template-list {
+                grid-template-columns: 1fr;
+            }
+
+            .variable-inputs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .section-title {
+                font-size: 1.25rem;
+            }
+
+            .template-actions {
+                flex-direction: column;
+            }
+
+            .btn-small {
+                width: 100%;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .template-card,
+        .template-management,
+        .variable-inputs,
+        .email-preview {
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+            opacity: 0.6;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Hidden Class */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <h1>✉️ PRN MailTo Maker</h1>
+            <p class="subtitle">Create, customize, and send professional email templates with ease</p>
+        </header>
+
+        <!-- Template Creation/Edit Section -->
+        <section class="template-management">
+            <h2 class="section-title">Create New Template</h2>
+            <form id="templateForm">
+                <div class="form-group">
+                    <label for="templateName">Template Name</label>
+                    <input type="text" id="templateName" placeholder="e.g., 1st Reminder - Lead Testing" required>
+                </div>
+                <div class="form-group">
+                    <label for="templateSubject">Email Subject</label>
+                    <input type="text" id="templateSubject" placeholder="e.g., 1st Reminder: Lead Testing Water Sample Return | [Letting_Agent_Name]" required>
+                    <p class="variable-hint">Use [Variable_Name] for customizable fields</p>
+                </div>
+                <div class="form-group">
+                    <label for="templateBody">Email Body</label>
+                    <textarea id="templateBody" placeholder="Enter your email template here. Use [Variable_Name] for customizable fields." required></textarea>
+                    <p class="variable-hint">Variables will be detected automatically from your text</p>
+                </div>
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">Save Template</button>
+                    <button type="button" class="btn btn-secondary" id="cancelEdit" style="display: none;">Cancel Edit</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Saved Templates List -->
+        <section>
+            <h2 class="section-title" style="padding: 0 1rem;">Saved Templates</h2>
+            <div class="template-list" id="templateList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <p>No templates saved yet. Create your first template above!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Variable Input Section -->
+        <section class="variable-inputs hidden" id="variableSection">
+            <h2 class="section-title">Customize Variables</h2>
+            <div class="variable-inputs-grid" id="variableInputs"></div>
+            <div class="action-buttons">
+                <button class="btn btn-send" id="generateEmail">Generate & Send Email</button>
+            </div>
+        </section>
+
+        <!-- Email Preview Section -->
+        <section class="email-preview hidden" id="previewSection">
+            <h2 class="section-title">Email Preview</h2>
+            <div class="preview-subject" id="previewSubject"></div>
+            <div class="preview-body" id="previewBody"></div>
+            <div class="action-buttons" style="margin-top: 1.5rem;">
+                <button class="btn btn-send" id="sendEmail">Open in Email Client</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Template Storage Manager
+        class TemplateManager {
+            constructor() {
+                this.templates = this.loadTemplates();
+                this.currentTemplate = null;
+                this.editingIndex = null;
+                this.init();
+            }
+
+            init() {
+                this.renderTemplates();
+                this.attachEventListeners();
+                this.loadSampleTemplate();
+            }
+
+            loadTemplates() {
+                const stored = localStorage.getItem('emailTemplates');
+                return stored ? JSON.parse(stored) : [];
+            }
+
+            saveTemplates() {
+                localStorage.setItem('emailTemplates', JSON.stringify(this.templates));
+            }
+
+            loadSampleTemplate() {
+                if (this.templates.length === 0) {
+                    const sample = {
+                        name: "1st Reminder - Lead Testing",
+                        subject: "1st Reminder: Lead Testing Water Sample Return | [Letting_Agent_Name]",
+                        body: `Hi [Tenant_Name],
+ 
+[PRN_Agent_Name] from PRN Water Services here. We've been instructed by your letting agents, [Letting_Agent_Name], to carry out a Lead Water Test at your rental property. A sampling kit was sent to you last month for this purpose.
+ 
+We haven't yet received your water samples at our laboratory yet, and would appreciate if you could provide an update on when you expect to return them.
+ 
+If you require a replacement sampling kit, just let us know and we'll be happy to send one out.
+ 
+Best regards,`
+                    };
+                    this.templates.push(sample);
+                    this.saveTemplates();
+                    this.renderTemplates();
+                }
+            }
+
+            extractVariables(text) {
+                const regex = /\[([^\]]+)\]/g;
+                const variables = new Set();
+                let match;
+                while ((match = regex.exec(text)) !== null) {
+                    variables.add(match[1]);
+                }
+                return Array.from(variables);
+            }
+
+            createTemplate(name, subject, body) {
+                const template = { name, subject, body };
+                if (this.editingIndex !== null) {
+                    this.templates[this.editingIndex] = template;
+                    this.editingIndex = null;
+                } else {
+                    this.templates.push(template);
+                }
+                this.saveTemplates();
+                this.renderTemplates();
+                this.clearForm();
+            }
+
+            deleteTemplate(index) {
+                if (confirm('Are you sure you want to delete this template?')) {
+                    this.templates.splice(index, 1);
+                    this.saveTemplates();
+                    this.renderTemplates();
+                    this.hideVariableSection();
+                }
+            }
+
+            editTemplate(index) {
+                this.editingIndex = index;
+                const template = this.templates[index];
+                document.getElementById('templateName').value = template.name;
+                document.getElementById('templateSubject').value = template.subject;
+                document.getElementById('templateBody').value = template.body;
+                document.getElementById('cancelEdit').style.display = 'inline-block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            selectTemplate(index) {
+                this.currentTemplate = this.templates[index];
+                this.highlightSelected(index);
+                this.showVariableInputs();
+            }
+
+            highlightSelected(index) {
+                document.querySelectorAll('.template-card').forEach((card, i) => {
+                    if (i === index) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
+                    }
+                });
+            }
+
+            clearForm() {
+                document.getElementById('templateForm').reset();
+                document.getElementById('cancelEdit').style.display = 'none';
+                this.editingIndex = null;
+            }
+
+            showVariableInputs() {
+                if (!this.currentTemplate) return;
+
+                const variables = this.extractVariables(
+                    this.currentTemplate.subject + ' ' + this.currentTemplate.body
+                );
+
+                const variableSection = document.getElementById('variableSection');
+                const variableInputs = document.getElementById('variableInputs');
+                
+                variableInputs.innerHTML = '';
+                
+                variables.forEach(variable => {
+                    const formGroup = document.createElement('div');
+                    formGroup.className = 'form-group';
+                    formGroup.innerHTML = `
+                        <label for="var_${variable}">${variable.replace(/_/g, ' ')}</label>
+                        <input type="text" id="var_${variable}" data-variable="${variable}" placeholder="Enter ${variable.replace(/_/g, ' ').toLowerCase()}">
+                    `;
+                    variableInputs.appendChild(formGroup);
+                });
+
+                variableSection.classList.remove('hidden');
+                variableSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            hideVariableSection() {
+                document.getElementById('variableSection').classList.add('hidden');
+                document.getElementById('previewSection').classList.add('hidden');
+                this.currentTemplate = null;
+                document.querySelectorAll('.template-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+            }
+
+            generatePreview() {
+                if (!this.currentTemplate) return;
+
+                let subject = this.currentTemplate.subject;
+                let body = this.currentTemplate.body;
+
+                document.querySelectorAll('#variableInputs input').forEach(input => {
+                    const variable = input.dataset.variable;
+                    const value = input.value || `[${variable}]`;
+                    const regex = new RegExp(`\\[${variable}\\]`, 'g');
+                    subject = subject.replace(regex, value);
+                    body = body.replace(regex, value);
+                });
+
+                document.getElementById('previewSubject').textContent = `Subject: ${subject}`;
+                document.getElementById('previewBody').textContent = body;
+                document.getElementById('previewSection').classList.remove('hidden');
+                document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                return { subject, body };
+            }
+
+            sendEmail() {
+                const { subject, body } = this.generatePreview();
+                const mailtoLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                window.location.href = mailtoLink;
+            }
+
+            renderTemplates() {
+                const templateList = document.getElementById('templateList');
+                
+                if (this.templates.length === 0) {
+                    templateList.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <p>No templates saved yet. Create your first template above!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                templateList.innerHTML = this.templates.map((template, index) => `
+                    <div class="template-card" data-index="${index}">
+                        <div class="template-name">${template.name}</div>
+                        <div class="template-preview">${template.body.substring(0, 100)}...</div>
+                        <div class="template-actions">
+                            <button class="btn btn-primary btn-small use-template" data-index="${index}">Use Template</button>
+                            <button class="btn btn-secondary btn-small edit-template" data-index="${index}">Edit</button>
+                            <button class="btn btn-danger btn-small delete-template" data-index="${index}">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                this.attachTemplateListeners();
+            }
+
+            attachTemplateListeners() {
+                document.querySelectorAll('.use-template').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.selectTemplate(parseInt(btn.dataset.index));
+                    });
+                });
+
+                document.querySelectorAll('.edit-template').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.editTemplate(parseInt(btn.dataset.index));
+                    });
+                });
+
+                document.querySelectorAll('.delete-template').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.deleteTemplate(parseInt(btn.dataset.index));
+                    });
+                });
+
+                document.querySelectorAll('.template-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        this.selectTemplate(parseInt(card.dataset.index));
+                    });
+                });
+            }
+
+            attachEventListeners() {
+                document.getElementById('templateForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('templateName').value.trim();
+                    const subject = document.getElementById('templateSubject').value.trim();
+                    const body = document.getElementById('templateBody').value.trim();
+                    
+                    if (name && subject && body) {
+                        this.createTemplate(name, subject, body);
+                    }
+                });
+
+                document.getElementById('cancelEdit').addEventListener('click', () => {
+                    this.clearForm();
+                });
+
+                document.getElementById('generateEmail').addEventListener('click', () => {
+                    this.generatePreview();
+                });
+
+                document.getElementById('sendEmail').addEventListener('click', () => {
+                    this.sendEmail();
+                });
+            }
+        }
+
+        // Initialize the application
+        const manager = new TemplateManager();
+    </script>
+</body>
+</html>
