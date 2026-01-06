@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>📧 PRN MailTo Maker</title>
+    <title>✉️ PRN MailTo Maker</title>
     <style>
         /* CSS Variables for Theming */
         :root {
@@ -90,7 +90,12 @@
             font-size: 0.95rem;
         }
 
+        .required {
+            color: #ff4757;
+        }
+
         input[type="text"],
+        input[type="email"],
         textarea {
             width: 100%;
             padding: 0.875rem;
@@ -104,6 +109,7 @@
         }
 
         input[type="text"]:focus,
+        input[type="email"]:focus,
         textarea:focus {
             outline: none;
             border-color: var(--primary-accent);
@@ -121,6 +127,24 @@
             color: var(--primary-accent);
             margin-top: 0.5rem;
             font-style: italic;
+        }
+
+        /* Recipient Email Field Highlight */
+        .recipient-email-group {
+            position: relative;
+        }
+
+        .recipient-email-group::before {
+            content: '📧';
+            position: absolute;
+            left: 0.875rem;
+            top: 2.5rem;
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        .recipient-email-group input {
+            padding-left: 2.75rem;
         }
 
         /* Button Styles */
@@ -176,6 +200,17 @@
             background-color: #fcff60;
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(253, 255, 128, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
         }
 
         /* Template List */
@@ -259,6 +294,13 @@
             padding: 1.5rem;
             margin-bottom: 2rem;
             box-shadow: 0 4px 6px var(--shadow);
+        }
+
+        .preview-recipient {
+            color: var(--primary-accent);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
         }
 
         .preview-subject {
@@ -369,6 +411,22 @@
         .hidden {
             display: none;
         }
+
+        /* Error State */
+        input:invalid:not(:placeholder-shown) {
+            border-color: #ff4757;
+        }
+
+        .error-message {
+            color: #ff4757;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        input:invalid:not(:placeholder-shown) ~ .error-message {
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -383,16 +441,16 @@
             <h2 class="section-title">Create New Template</h2>
             <form id="templateForm">
                 <div class="form-group">
-                    <label for="templateName">Template Name</label>
+                    <label for="templateName">Template Name <span class="required">*</span></label>
                     <input type="text" id="templateName" placeholder="e.g., 1st Reminder - Lead Testing" required>
                 </div>
                 <div class="form-group">
-                    <label for="templateSubject">Email Subject</label>
+                    <label for="templateSubject">Email Subject <span class="required">*</span></label>
                     <input type="text" id="templateSubject" placeholder="e.g., 1st Reminder: Lead Testing Water Sample Return | [Letting_Agent_Name]" required>
                     <p class="variable-hint">Use [Variable_Name] for customizable fields</p>
                 </div>
                 <div class="form-group">
-                    <label for="templateBody">Email Body</label>
+                    <label for="templateBody">Email Body <span class="required">*</span></label>
                     <textarea id="templateBody" placeholder="Enter your email template here. Use [Variable_Name] for customizable fields." required></textarea>
                     <p class="variable-hint">Variables will be detected automatically from your text</p>
                 </div>
@@ -417,7 +475,17 @@
         <!-- Variable Input Section -->
         <section class="variable-inputs hidden" id="variableSection">
             <h2 class="section-title">Customize Variables</h2>
+            
+            <!-- Recipient Email (always first) -->
+            <div class="form-group recipient-email-group">
+                <label for="recipientEmail">Recipient Email Address <span class="required">*</span></label>
+                <input type="email" id="recipientEmail" placeholder="recipient@example.com" required>
+                <p class="error-message">Please enter a valid email address</p>
+            </div>
+
+            <!-- Other Variables -->
             <div class="variable-inputs-grid" id="variableInputs"></div>
+            
             <div class="action-buttons">
                 <button class="btn btn-send" id="generateEmail">Generate & Send Email</button>
             </div>
@@ -426,6 +494,7 @@
         <!-- Email Preview Section -->
         <section class="email-preview hidden" id="previewSection">
             <h2 class="section-title">Email Preview</h2>
+            <div class="preview-recipient" id="previewRecipient"></div>
             <div class="preview-subject" id="previewSubject"></div>
             <div class="preview-body" id="previewBody"></div>
             <div class="action-buttons" style="margin-top: 1.5rem;">
@@ -441,6 +510,7 @@
                 this.templates = this.loadTemplates();
                 this.currentTemplate = null;
                 this.editingIndex = null;
+                this.recipientEmail = '';
                 this.init();
             }
 
@@ -554,6 +624,10 @@ Best regards,`
                 const variableSection = document.getElementById('variableSection');
                 const variableInputs = document.getElementById('variableInputs');
                 
+                // Clear recipient email field
+                document.getElementById('recipientEmail').value = '';
+                
+                // Clear other variable inputs
                 variableInputs.innerHTML = '';
                 
                 variables.forEach(variable => {
@@ -567,6 +641,7 @@ Best regards,`
                 });
 
                 variableSection.classList.remove('hidden');
+                document.getElementById('previewSection').classList.add('hidden');
                 variableSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
 
@@ -574,17 +649,30 @@ Best regards,`
                 document.getElementById('variableSection').classList.add('hidden');
                 document.getElementById('previewSection').classList.add('hidden');
                 this.currentTemplate = null;
+                this.recipientEmail = '';
                 document.querySelectorAll('.template-card').forEach(card => {
                     card.classList.remove('selected');
                 });
             }
 
             generatePreview() {
-                if (!this.currentTemplate) return;
+                if (!this.currentTemplate) return null;
+
+                // Get recipient email
+                const recipientInput = document.getElementById('recipientEmail');
+                this.recipientEmail = recipientInput.value.trim();
+
+                // Validate email
+                if (!this.recipientEmail || !recipientInput.validity.valid) {
+                    recipientInput.focus();
+                    alert('Please enter a valid recipient email address.');
+                    return null;
+                }
 
                 let subject = this.currentTemplate.subject;
                 let body = this.currentTemplate.body;
 
+                // Replace variables
                 document.querySelectorAll('#variableInputs input').forEach(input => {
                     const variable = input.dataset.variable;
                     const value = input.value || `[${variable}]`;
@@ -593,6 +681,7 @@ Best regards,`
                     body = body.replace(regex, value);
                 });
 
+                document.getElementById('previewRecipient').textContent = `To: ${this.recipientEmail}`;
                 document.getElementById('previewSubject').textContent = `Subject: ${subject}`;
                 document.getElementById('previewBody').textContent = body;
                 document.getElementById('previewSection').classList.remove('hidden');
@@ -602,8 +691,11 @@ Best regards,`
             }
 
             sendEmail() {
-                const { subject, body } = this.generatePreview();
-                const mailtoLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                const result = this.generatePreview();
+                if (!result) return;
+
+                const { subject, body } = result;
+                const mailtoLink = `mailto:${encodeURIComponent(this.recipientEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
                 window.location.href = mailtoLink;
             }
 
